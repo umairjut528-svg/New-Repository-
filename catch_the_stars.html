@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catch The Stars</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:18px;background:#101a3b;color:#fff;font-family:Arial,sans-serif;display:flex;justify-content:center}
+.game{width:min(100%,650px)}h1{text-align:center;margin:8px 0 16px}.stats{display:flex;justify-content:space-between;gap:8px;background:#202f60;padding:14px;border-radius:12px;text-align:center}.stats strong{display:block;font-size:25px;margin-top:5px}
+#board{width:100%;display:block;margin-top:14px;border:2px solid #6379c5;border-radius:14px;background:#101b40;touch-action:manipulation}
+.actions{display:flex;gap:10px;margin-top:12px}button{flex:1;padding:13px;border:0;border-radius:10px;background:#536dfe;color:white;font-size:16px;font-weight:bold;cursor:pointer}
+#message{text-align:center;min-height:24px;margin:12px 0}.rules{background:#202f60;padding:14px;border-radius:12px;line-height:1.6}
+.overlay{position:relative}.cover{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:18px;background:#101b40eF;border-radius:14px}.cover h2{font-size:28px;margin:8px}.cover p{line-height:1.5}.cover button{flex:0 0 auto;width:180px}
+</style>
+</head>
+<body>
+<main class="game">
+<h1>🌟 Catch The Stars</h1>
+<div class="stats">
+ <div>YOUR SCORE<strong id="score">0</strong></div>
+ <div>TIME LEFT<strong id="time">30s</strong></div>
+ <div>BEST SCORE<strong id="best">0</strong></div>
+</div>
+<div class="overlay">
+ <canvas id="board" width="600" height="390" aria-label="Game area"></canvas>
+ <div class="cover" id="cover">
+  <div style="font-size:52px">⭐</div><h2>Catch The Stars!</h2>
+  <p>Tap falling stars to score points.<br>Collect gems for bonus points and avoid bombs.</p>
+  <button id="start">▶ Start Game</button>
+ </div>
+</div>
+<div class="actions">
+ <button id="restart">↻ Restart</button>
+ <button id="how">How to Play?</button>
+</div>
+<p id="message">Press Start Game to begin.</p>
+<section class="rules" id="rules" hidden>
+ <b>How to play</b><br>
+ ⭐ Star = +1 point<br> 💎 Gem = +5 points<br> 💣 Bomb = −3 points<br>
+ Tap the falling objects before they leave the screen. You have 30 seconds!
+</section>
+</main>
+<script>
+(() => {
+ const canvas=document.getElementById('board'),ctx=canvas.getContext('2d');
+ const scoreEl=document.getElementById('score'),timeEl=document.getElementById('time');
+ const bestEl=document.getElementById('best'),cover=document.getElementById('cover');
+ const message=document.getElementById('message');
+ let score=0,best=0,time=30,items=[],running=false,last=0,spawn=0,raf=0;
+ const W=600,H=390;
+ function draw(){
+  ctx.clearRect(0,0,W,H);
+  const g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,'#172653');g.addColorStop(1,'#080e26');
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  for(let i=0;i<45;i++){ctx.fillStyle='rgba(255,255,255,.4)';ctx.fillRect((i*137)%W,(i*79)%H,2,2)}
+  for(const o of items){ctx.font='34px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(o.type==='star'?'⭐':o.type==='bonus'?'💎':'💣',o.x,o.y)}
+ }
+ function update(){scoreEl.textContent=score;bestEl.textContent=best;timeEl.textContent=Math.ceil(time)+'s'}
+ function finish(){
+  running=false;cancelAnimationFrame(raf);
+  cover.style.display='flex';
+  cover.innerHTML='<div style="font-size:52px">🏆</div><h2>Game Over!</h2><p>Your score: <b>'+score+'</b><br>'+(score>=20?'Amazing performance! 🌟':'Good try! Keep practising!')+'</p><button id="again">▶ Play Again</button>';
+  document.getElementById('again').addEventListener('click',start);
+  message.textContent='Game completed! Final score: '+score;
+ }
+ function start(){
+  cancelAnimationFrame(raf);score=0;time=30;items=[];spawn=0;running=true;last=0;
+  cover.style.display='none';message.textContent='Game started! Catch the stars!';
+  update();draw();raf=requestAnimationFrame(loop);
+ }
+ function loop(ts){
+  if(!running)return;
+  const dt=Math.min((ts-last||16)/1000,.05);last=ts;time=Math.max(0,time-dt);spawn+=dt;
+  if(spawn>.72){spawn=0;const r=Math.random();items.push({x:30+Math.random()*540,y:-20,speed:100+Math.random()*95,type:r<.13?'bomb':r<.35?'bonus':'star'})}
+  items.forEach(o=>o.y+=o.speed*dt);items=items.filter(o=>o.y<H+30);
+  timeEl.textContent=Math.ceil(time)+'s';draw();
+  if(time<=0){finish();return}raf=requestAnimationFrame(loop);
+ }
+ canvas.addEventListener('pointerdown',e=>{
+  if(!running)return;
+  const rect=canvas.getBoundingClientRect(),x=(e.clientX-rect.left)*W/rect.width,y=(e.clientY-rect.top)*H/rect.height;
+  let index=-1,dist=43;
+  items.forEach((o,i)=>{const d=Math.hypot(o.x-x,o.y-y);if(d<dist){dist=d;index=i}});
+  if(index>=0){const o=items.splice(index,1)[0];score=Math.max(0,score+(o.type==='star'?1:o.type==='bonus'?5:-3));best=Math.max(best,score);update();message.textContent=o.type==='bomb'?'Oops! 3 points lost.':o.type==='bonus'?'Bonus! +5 points!':'Great! +1 point!'}
+ });
+ document.getElementById('start').addEventListener('click',start);
+ document.getElementById('restart').addEventListener('click',start);
+ document.getElementById('how').addEventListener('click',()=>{const r=document.getElementById('rules');r.hidden=!r.hidden});
+ draw();update();
+})();
+</script>
+</body>
+</html>
