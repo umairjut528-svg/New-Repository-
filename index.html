@@ -1,93 +1,50 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Catch The Stars</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07152f">
+<title>Catch The Stars — Pro Blue</title>
 <style>
-*{box-sizing:border-box}body{margin:0;padding:18px;background:#101a3b;color:#fff;font-family:Arial,sans-serif;display:flex;justify-content:center}
-.game{width:min(100%,650px)}h1{text-align:center;margin:8px 0 16px}.stats{display:flex;justify-content:space-between;gap:8px;background:#202f60;padding:14px;border-radius:12px;text-align:center}.stats strong{display:block;font-size:25px;margin-top:5px}
-#board{width:100%;display:block;margin-top:14px;border:2px solid #6379c5;border-radius:14px;background:#101b40;touch-action:manipulation}
-.actions{display:flex;gap:10px;margin-top:12px}button{flex:1;padding:13px;border:0;border-radius:10px;background:#536dfe;color:white;font-size:16px;font-weight:bold;cursor:pointer}
-#message{text-align:center;min-height:24px;margin:12px 0}.rules{background:#202f60;padding:14px;border-radius:12px;line-height:1.6}
-.overlay{position:relative}.cover{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:18px;background:#101b40eF;border-radius:14px}.cover h2{font-size:28px;margin:8px}.cover p{line-height:1.5}.cover button{flex:0 0 auto;width:180px}
+:root{color-scheme:dark;--bg:#07152f;--panel:#10264b;--line:#2d5486;--blue:#2d8cff;--cyan:#4de3ff;--text:#f4f8ff;--muted:#a9bfdf}
+*{box-sizing:border-box}body{margin:0;padding:15px 12px 28px;background:radial-gradient(circle at top,#173d70,#091a38 48%,#050d20);color:var(--text);font-family:system-ui,Arial,sans-serif;display:flex;justify-content:center}.app{width:min(100%,720px)}header{text-align:center;padding:7px 4px 14px}.logo{font-size:38px}h1{font-size:clamp(25px,6vw,36px);margin:2px 0}.sub{color:var(--muted);font-size:12px;letter-spacing:1px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}.stat,.panel{background:linear-gradient(145deg,#15345f,#0d2142);border:1px solid var(--line);border-radius:15px;box-shadow:0 8px 22px #0003}.stat{text-align:center;padding:10px 3px}.stat span{display:block;color:var(--muted);font-size:11px;text-transform:uppercase}.stat strong{display:block;font-size:clamp(20px,5vw,27px);margin-top:3px}.gamewrap{position:relative;border:2px solid #3676b7;border-radius:18px;overflow:hidden;box-shadow:0 0 25px #167bca35}canvas{width:100%;height:auto;display:block;aspect-ratio:600/390;touch-action:manipulation}.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px;background:#06132bef}.overlay h2{font-size:27px;margin:5px 0}.overlay p{color:#d0e3ff;line-height:1.5;font-size:14px;max-width:390px}button{border:0;border-radius:12px;padding:12px 14px;font-weight:750;font-size:14px;color:white;background:linear-gradient(135deg,#2389ff,#2456d8);cursor:pointer;touch-action:manipulation}button:active{transform:scale(.98)}button.secondary{background:#18385f;border:1px solid #39618e}button:disabled{opacity:.5}.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:11px 0}#message{min-height:22px;text-align:center;color:#bde7ff;font-size:13px;margin:9px 0}.panel{padding:13px;margin-top:10px}.panel h3{font-size:15px;margin:0 0 8px}.panel p,.panel li{font-size:13px;line-height:1.55;color:#c3d7f3}.panel p{margin:5px 0}.panel ul{padding-left:19px}.levelhead,.reward{display:flex;justify-content:space-between;align-items:center;gap:8px}.small{font-size:11px;color:var(--muted)}.bar{height:8px;background:#07152e;border-radius:20px;overflow:hidden;margin-top:8px}.bar div{height:100%;width:0;background:linear-gradient(90deg,#2d8cff,#4de3ff)}.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}footer{text-align:center;color:#829cbe;font-size:11px;margin-top:14px}@media(max-width:420px){.grid{grid-template-columns:1fr}}
 </style>
 </head>
-<body>
-<main class="game">
-<h1>🌟 Catch The Stars</h1>
-<div class="stats">
- <div>YOUR SCORE<strong id="score">0</strong></div>
- <div>TIME LEFT<strong id="time">30s</strong></div>
- <div>BEST SCORE<strong id="best">0</strong></div>
+<body><main class="app">
+<header><div class="logo">🌟</div><h1>CATCH THE STARS</h1><div class="sub">PRO BLUE EDITION • ARCADE CHALLENGE</div></header>
+<section class="stats"><div class="stat"><span>Score</span><strong id="score">0</strong></div><div class="stat"><span>Time</span><strong id="time">30s</strong></div><div class="stat"><span>Best</span><strong id="best">0</strong></div></section>
+<div class="gamewrap"><canvas id="game" width="600" height="390" aria-label="Tap falling stars, gems and bombs"></canvas>
+<div class="overlay" id="overlay"><div style="font-size:48px">🌠</div><h2 id="overlayTitle">Ready to Play?</h2><p id="overlayText">Tap ⭐ stars for points, collect 💎 gems for bonus points, and avoid 💣 bombs. You have 30 seconds!</p><button id="start">▶ START GAME</button></div></div>
+<div id="message" role="status">Tap Start Game when you're ready.</div>
+<div class="actions"><button id="restart" class="secondary">↻ Restart</button><button id="sound" class="secondary">🔊 Sound ON</button><button id="reward">🎁 Daily Reward</button><button id="help" class="secondary">❔ How to Play</button></div>
+<section class="panel"><div class="levelhead"><h3>🏆 Level <span id="level">1</span> of 5</h3><span class="small" id="progressText">0 / 10 points</span></div><div class="bar"><div id="progress"></div></div><p id="levelHint">Reach 10 points to unlock Level 2.</p></section>
+<div class="grid">
+<section class="panel"><h3>⭐ Points Guide</h3><p>⭐ Star <b>+1</b></p><p>💎 Bonus Gem <b>+5</b></p><p>💣 Bomb <b>−3</b></p><p class="small">Score cannot go below zero.</p></section>
+<section class="panel"><h3>🎁 Daily Reward</h3><div class="reward"><p id="rewardStatus">Claim today's bonus.</p><button id="claim">Claim +10</button></div><p class="small">One reward per calendar day on this device.</p></section>
 </div>
-<div class="overlay">
- <canvas id="board" width="600" height="390" aria-label="Game area"></canvas>
- <div class="cover" id="cover">
-  <div style="font-size:52px">⭐</div><h2>Catch The Stars!</h2>
-  <p>Tap falling stars to score points.<br>Collect gems for bonus points and avoid bombs.</p>
-  <button id="start">▶ Start Game</button>
- </div>
-</div>
-<div class="actions">
- <button id="restart">↻ Restart</button>
- <button id="how">How to Play?</button>
-</div>
-<p id="message">Press Start Game to begin.</p>
-<section class="rules" id="rules" hidden>
- <b>How to play</b><br>
- ⭐ Star = +1 point<br> 💎 Gem = +5 points<br> 💣 Bomb = −3 points<br>
- Tap the falling objects before they leave the screen. You have 30 seconds!
-</section>
+<section class="panel" id="helpPanel" hidden><h3>How to Play</h3><ul><li>Press Start Game for a 30-second round.</li><li>Tap a falling star for 1 point or a gem for 5 points.</li><li>Avoid bombs: they subtract 3 points.</li><li>Reach target scores to unlock the next level. Each level gets faster.</li><li>Your best score and daily reward are saved on this device.</li></ul></section>
+<footer>Mobile-friendly • No account or payment required • Have fun!</footer>
 </main>
 <script>
-(() => {
- const canvas=document.getElementById('board'),ctx=canvas.getContext('2d');
- const scoreEl=document.getElementById('score'),timeEl=document.getElementById('time');
- const bestEl=document.getElementById('best'),cover=document.getElementById('cover');
- const message=document.getElementById('message');
- let score=0,best=0,time=30,items=[],running=false,last=0,spawn=0,raf=0;
- const W=600,H=390;
- function draw(){
-  ctx.clearRect(0,0,W,H);
-  const g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,'#172653');g.addColorStop(1,'#080e26');
-  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
-  for(let i=0;i<45;i++){ctx.fillStyle='rgba(255,255,255,.4)';ctx.fillRect((i*137)%W,(i*79)%H,2,2)}
-  for(const o of items){ctx.font='34px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(o.type==='star'?'⭐':o.type==='bonus'?'💎':'💣',o.x,o.y)}
- }
- function update(){scoreEl.textContent=score;bestEl.textContent=best;timeEl.textContent=Math.ceil(time)+'s'}
- function finish(){
-  running=false;cancelAnimationFrame(raf);
-  cover.style.display='flex';
-  cover.innerHTML='<div style="font-size:52px">🏆</div><h2>Game Over!</h2><p>Your score: <b>'+score+'</b><br>'+(score>=20?'Amazing performance! 🌟':'Good try! Keep practising!')+'</p><button id="again">▶ Play Again</button>';
-  document.getElementById('again').addEventListener('click',start);
-  message.textContent='Game completed! Final score: '+score;
- }
- function start(){
-  cancelAnimationFrame(raf);score=0;time=30;items=[];spawn=0;running=true;last=0;
-  cover.style.display='none';message.textContent='Game started! Catch the stars!';
-  update();draw();raf=requestAnimationFrame(loop);
- }
- function loop(ts){
-  if(!running)return;
-  const dt=Math.min((ts-last||16)/1000,.05);last=ts;time=Math.max(0,time-dt);spawn+=dt;
-  if(spawn>.72){spawn=0;const r=Math.random();items.push({x:30+Math.random()*540,y:-20,speed:100+Math.random()*95,type:r<.13?'bomb':r<.35?'bonus':'star'})}
-  items.forEach(o=>o.y+=o.speed*dt);items=items.filter(o=>o.y<H+30);
-  timeEl.textContent=Math.ceil(time)+'s';draw();
-  if(time<=0){finish();return}raf=requestAnimationFrame(loop);
- }
- canvas.addEventListener('pointerdown',e=>{
-  if(!running)return;
-  const rect=canvas.getBoundingClientRect(),x=(e.clientX-rect.left)*W/rect.width,y=(e.clientY-rect.top)*H/rect.height;
-  let index=-1,dist=43;
-  items.forEach((o,i)=>{const d=Math.hypot(o.x-x,o.y-y);if(d<dist){dist=d;index=i}});
-  if(index>=0){const o=items.splice(index,1)[0];score=Math.max(0,score+(o.type==='star'?1:o.type==='bonus'?5:-3));best=Math.max(best,score);update();message.textContent=o.type==='bomb'?'Oops! 3 points lost.':o.type==='bonus'?'Bonus! +5 points!':'Great! +1 point!'}
- });
- document.getElementById('start').addEventListener('click',start);
- document.getElementById('restart').addEventListener('click',start);
- document.getElementById('how').addEventListener('click',()=>{const r=document.getElementById('rules');r.hidden=!r.hidden});
- draw();update();
+(()=>{
+"use strict";
+const $=id=>document.getElementById(id),c=$("game"),ctx=c.getContext("2d"),W=600,H=390;
+let score=0,time=30,level=1,items=[],running=false,last=0,spawn=0,raf=0,soundOn=true,audio=null;
+let best=Number(localStorage.getItem("cts_pro_best")||0);
+const targets=[10,20,30,40,50],multipliers=[1,1.15,1.3,1.48,1.68];
+$("best").textContent=best;
+function beep(freq=600,duration=.08,type="sine"){if(!soundOn)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();if(audio.state==="suspended")audio.resume();let o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(.07,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+duration);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+duration)}catch(e){}}
+function stats(){$("score").textContent=score;$("time").textContent=Math.ceil(time)+"s";$("best").textContent=best;$("level").textContent=level;let prev=level===1?0:targets[level-2],need=targets[level-1]-prev,got=Math.max(0,score-prev);$("progressText").textContent=Math.min(got,need)+" / "+need+" points";$("progress").style.width=Math.min(100,got/need*100)+"%";$("levelHint").textContent=level===5?"Maximum level reached! Keep improving your score.":"Reach "+targets[level-1]+" total points to unlock Level "+(level+1)+"."}
+function draw(){ctx.clearRect(0,0,W,H);let bg=ctx.createLinearGradient(0,0,W,H);bg.addColorStop(0,"#102e5a");bg.addColorStop(.55,"#0a1d40");bg.addColorStop(1,"#050d22");ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);for(let i=0;i<58;i++){ctx.fillStyle=i%4===0?"#4de3ff99":"#ffffff55";ctx.beginPath();ctx.arc((i*137)%W,(i*79)%H,i%5===0?2:1.2,0,Math.PI*2);ctx.fill()}items.forEach(o=>{ctx.save();ctx.shadowColor=o.type==="bonus"?"#4de3ff":o.type==="bomb"?"#ff687e":"#ffe58a";ctx.shadowBlur=15;ctx.font="35px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(o.type==="star"?"⭐":o.type==="bonus"?"💎":"💣",o.x,o.y);ctx.restore()})}
+function start(){cancelAnimationFrame(raf);score=0;time=30;level=1;items=[];spawn=0;running=true;last=0;$("overlay").style.display="none";$("message").textContent="Game started — catch the stars!";stats();draw();beep(520,.1);raf=requestAnimationFrame(loop)}
+function finish(){running=false;cancelAnimationFrame(raf);if(score>best){best=score;localStorage.setItem("cts_pro_best",String(best))}stats();$("overlay").style.display="flex";$("overlayTitle").textContent="Round Complete!";$("overlayText").textContent="You scored "+score+" points. "+(score>=30?"Excellent star catcher! 🌟":"Nice try — play again and beat your best score!");$("start").textContent="▶ PLAY AGAIN";$("message").textContent="Game over! Best score: "+best;beep(440,.15);setTimeout(()=>beep(660,.18),130)}
+function loop(ts){if(!running)return;let dt=Math.min((ts-last||16)/1000,.05);last=ts;time=Math.max(0,time-dt);spawn+=dt;if(spawn>Math.max(.36,.78-(level-1)*.08)){spawn=0;let r=Math.random();items.push({x:28+Math.random()*(W-56),y:-25,speed:(105+Math.random()*90)*multipliers[level-1],type:r<.14?"bomb":r<.34?"bonus":"star"})}items.forEach(o=>o.y+=o.speed*dt);items=items.filter(o=>o.y<H+30);while(level<5&&score>=targets[level-1]){level++;$("message").textContent="Level "+level+" unlocked! Great work!";beep(820,.12)}stats();draw();if(time<=0){finish();return}raf=requestAnimationFrame(loop)}
+function tap(e){if(!running)return;let r=c.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height,index=-1,dmin=43;items.forEach((o,i)=>{let d=Math.hypot(o.x-x,o.y-y);if(d<dmin){dmin=d;index=i}});if(index<0)return;let o=items.splice(index,1)[0];if(o.type==="star"){score++;beep(680,.06);$("message").textContent="+1 star point!"}else if(o.type==="bonus"){score+=5;beep(980,.12);$("message").textContent="Bonus gem! +5 points!"}else{score=Math.max(0,score-3);beep(150,.16,"triangle");$("message").textContent="Bomb! −3 points."}if(score>best){best=score;localStorage.setItem("cts_pro_best",String(best))}stats()}
+function dateKey(){let d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+function refreshReward(){let claimed=localStorage.getItem("cts_pro_reward")===dateKey();$("claim").disabled=claimed;$("claim").textContent=claimed?"Claimed ✓":"Claim +10";$("rewardStatus").textContent=claimed?"Today's reward has been claimed.":"Claim today's +10 point bonus."}
+function claim(){if(localStorage.getItem("cts_pro_reward")===dateKey()){refreshReward();return}localStorage.setItem("cts_pro_reward",dateKey());score+=10;if(score>best){best=score;localStorage.setItem("cts_pro_best",String(best))}while(level<5&&score>=targets[level-1])level++;stats();refreshReward();$("message").textContent="Daily reward collected: +10 points!";beep(900,.2)}
+c.addEventListener("pointerdown",tap);$("start").addEventListener("click",start);$("restart").addEventListener("click",start);$("sound").addEventListener("click",()=>{soundOn=!soundOn;$("sound").textContent=soundOn?"🔊 Sound ON":"🔇 Sound OFF";if(soundOn)beep(700,.1)});$("help").addEventListener("click",()=>{$("helpPanel").hidden=!$("helpPanel").hidden});$("reward").addEventListener("click",claim);$("claim").addEventListener("click",claim);
+refreshReward();stats();draw();
 })();
 </script>
-</body>
-</html>
+</body></html>
